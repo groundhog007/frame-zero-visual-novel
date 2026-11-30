@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRAME ZERO</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 50% 35%, #183b59 0%, #101b32 45%, #050812 100%);
+}
+
+button {
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  text-align: center;
+}
+
+.logo {
+  font-size: clamp(42px, 10vw, 78px);
+  font-weight: 900;
+  letter-spacing: 9px;
+  color: #e6f6ff;
+  text-shadow: 0 0 25px #299bff;
+}
+
+.subtitle {
+  color: #8cb9d9;
+  letter-spacing: 5px;
+  margin-top: 12px;
+}
+
+.primary {
+  margin-top: 45px;
+  padding: 16px 48px;
+  background: linear-gradient(90deg, #1269a5, #35b9e8);
+  color: white;
+  border: 1px solid #9ce6ff;
+  border-radius: 5px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.primary:hover, .choice:hover {
+  filter: brightness(1.25);
+}
+
+.hidden { display: none !important; }
+
+.game {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  padding: 16px;
+  text-align: center;
+  background: #07101e;
+  border-bottom: 1px solid #27618b;
+  letter-spacing: 3px;
+  color: #9bdcff;
+}
+
+.scene {
+  flex: 1;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 15px;
+  background:
+    linear-gradient(180deg, transparent, #07101eaa),
+    radial-gradient(ellipse at 50% 65%, #28516e, #101d31 60%, #07101b);
+}
+
+.scene-art {
+  text-align: center;
+  font-size: clamp(65px, 15vw, 115px);
+  filter: drop-shadow(0 0 20px #49bfff);
+}
+
+.scene-caption {
+  color: #b5d9ed;
+  letter-spacing: 3px;
+  margin-top: 15px;
+  font-size: 12px;
+}
+
+.dialogue {
+  background: #091323;
+  border-top: 2px solid #2589c1;
+  padding: 22px;
+}
+
+.name {
+  color: #65caff;
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.text {
+  line-height: 1.7;
+  min-height: 65px;
+  color: #e3edf7;
+  font-size: 16px;
+}
+
+.choices {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.choice {
+  padding: 14px;
+  background: #122b43;
+  border: 1px solid #397ca5;
+  color: white;
+  border-radius: 4px;
+  text-align: left;
+}
+
+.footer {
+  padding: 12px;
+  text-align: center;
+  color: #718ba2;
+  font-size: 11px;
+  background: #050a13;
+}
+
+@media (min-width: 800px) {
+  .scene { min-height: 420px; }
+  .dialogue { padding: 30px 12%; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="titleScreen" class="screen">
+  <div class="logo">FRAME ZERO</div>
+  <div class="subtitle">THE AWAKENING PROTOCOL</div>
+  <button class="primary" onclick="startGame()">START GAME</button>
+  <p style="color:#718ba2;margin-top:50px">
+    ASTERION NATIONAL ACADEMY
+  </p>
+</div>
+
+<div id="gameScreen" class="game hidden">
+  <div class="topbar">FRAME ZERO | ASTERION NATIONAL ACADEMY</div>
+
+  <div class="scene">
+    <div>
+      <div class="scene-art" id="sceneArt">🏙️</div>
+      <div class="scene-caption" id="sceneCaption">
+        ASTERION ACADEMY — ARRIVAL DAY
+      </div>
+    </div>
+  </div>
+
+  <div class="dialogue">
+    <div class="name" id="characterName">Narrator</div>
+    <div class="text" id="dialogueText"></div>
+    <div class="choices" id="choices"></div>
+  </div>
+
+  <div class="footer">FRAME ZERO — VISUAL NOVEL PROJECT</div>
+</div>
+
+<script>
+let currentScene = 0;
+
+const scenes = [
+  {
+    name: "Narrator",
+    art: "🏙️",
+    caption: "ASTERION NATIONAL ACADEMY",
+    text: "The day has finally arrived. After an extraordinary journey from Earth to the world of Kamigawa, Matthew McFadden stands before the gates of Asterion National Academy. Today is Arrival Day. Tomorrow, at 9:00 AM, the Inauguration Ceremony will begin.",
+    choices: [
+      { label: "Enter the academy", next: 1 },
+      { label: "Take a moment to admire the academy", next: 2 }
+    ]
+  },
+  {
+    name: "Matthew",
+    art: "🏫",
+    caption: "ACADEMY ENTRANCE",
+    text: "Alright. New world, new academy, giant battle machines. I have a feeling this is going to be interesting.",
+    choices: [
+      { label: "Head toward the main hall", next: 3 },
+      { label: "Explore the academy grounds", next: 2 }
+    ]
+  },
+  {
+    name: "Narrator",
+    art: "🌌",
+    caption: "ACADEMY GROUNDS",
+    text: "The academy is enormous. Students from all four subordinate kingdoms are arriving. Massive hangars stretch across the distant grounds, housing the mysterious Frames.",
+    choices: [
+      { label: "Head toward the main hall", next: 3 },
+      { label: "Visit the Frame hangar", next: 4 }
+    ]
+  },
+  {
+    name: "Narrator",
+    art: "🏛️",
+    caption: "MAIN ACADEMY HALL",
+    text: "Inside, freshmen are gathering for registration. Four Division Headmasters will personally interview the incoming students today. These interviews are evaluations only. Your division will remain unknown until after tomorrow's ceremony.",
+    choices: [
+      { label: "Continue exploring", next: 4 },
+      { label: "Check out the Frame hangar", next: 4 }
+    ]
+  },
+  {
+    name: "Narrator",
+    art: "🤖",
+    caption: "FRAME HANGAR",
+    text: "Hundreds of enormous humanoid machines stand in organized rows. Each Frame has its own personality, weapons, and special ability. Tomorrow, every freshman will choose a Frame. Somewhere among these machines is a destiny unlike any other.",
+    choices: [
+      { label: "Look around the hangar", next: 5 },
+      { label: "Return to the main hall", next: 3 }
+    ]
+  },
+  {
+    name: "Matthew",
+    art: "⚡",
+    caption: "FRAME HANGAR",
+    text: "So these are the Frames. Not bad. I wonder which one of these machines is going to choose me.",
+    choices: [
+      { label: "Continue exploring the academy", next: 2 },
+      { label: "Return to the entrance", next: 1 }
+    ]
+  }
+];
+
+function startGame() {
+  document.getElementById("titleScreen").classList.add("hidden");
+  document.getElementById("gameScreen").classList.remove("hidden");
+  showScene(0);
+}
+
+function showScene(index) {
+  currentScene = index;
+  const scene = scenes[index];
+
+  document.getElementById("characterName").textContent = scene.name;
+  document.getElementById("sceneArt").textContent = scene.art;
+  document.getElementById("sceneCaption").textContent = scene.caption;
+  document.getElementById("dialogueText").textContent = scene.text;
+
+  const choices = document.getElementById("choices");
+  choices.innerHTML = "";
+
+  scene.choices.forEach(choice => {
+    const button = document.createElement("button");
+    button.className = "choice";
+    button.textContent = choice.label;
+    button.onclick = () => showScene(choice.next);
+    choices.appendChild(button);
+  });
+}
+</script>
+
+</body>
+</html>
